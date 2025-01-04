@@ -102,7 +102,7 @@ python traceroute.py www.google.com -p -o resultats_traceroute.txt
 ---
 
 ## **Auteur**
-Ce projet a été réalisé dans le cadre d’un exercice pratique de réseau, avec l’aide d’outils d’IA pour la génération du code et de la documentation.
+Ce projet a été réalisé dans le cadre d’un exercice pratique de réseau, avec l’aide d’outils d’IA pour la génération du code.
 
 ---
 
