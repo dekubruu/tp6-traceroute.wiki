@@ -3,7 +3,6 @@
 ## **Présentation**
 Ce projet consiste en un script Python permettant d'effectuer un traceroute vers une URL ou une adresse IP donnée. Il affiche la liste des adresses IP des différents sauts du chemin réseau, avec la possibilité d'afficher les résultats au fur et à mesure ou de les enregistrer dans un fichier.
 
-Ce script a été développé dans le cadre du TP6 de réseau.
 
 ---
 
@@ -64,15 +63,7 @@ Le script affiche les résultats au fur et à mesure et les enregistre dans le f
 
 ## **Rapport sur l'utilisation des outils d'IA**
 
-### **Outils utilisés**
-- **ChatGPT** :
-  - Génération initiale du code et assistance pour la structure du script.
-  - Proposition des options d'affichage progressif et d'enregistrement des résultats.
-  - Aide pour la rédaction de la documentation.
-
-### **Expérience avec l'IA**
 - **Points positifs** :
-  - Gain de temps considérable pour la rédaction du code.
   - Aide efficace dans la gestion des spécificités multiplateformes (Windows, Linux, macOS).
   - Assistance précieuse pour structurer la documentation de manière claire et concise.
 
@@ -85,5 +76,4 @@ Le script affiche les résultats au fur et à mesure et les enregistre dans le f
 ## **Conclusion**
 Ce projet a permis de développer un script utile et flexible pour effectuer des traceroutes en ligne de commande. Le script est compatible avec les principaux systèmes d'exploitation et peut être utilisé dans divers contextes de troubleshooting réseau.
 
-Pour toute question ou suggestion, veuillez consulter le dépôt GitHub ou contacter le développeur via la page du projet.
 
