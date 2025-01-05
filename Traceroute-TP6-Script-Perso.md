@@ -1,5 +1,3 @@
-# Documentation pour le Wiki GitHub
-
 ## **Présentation**
 Ce projet consiste en un script Python permettant d'effectuer un traceroute vers une URL ou une adresse IP donnée. Il affiche la liste des adresses IP des différents sauts du chemin réseau, avec la possibilité d'afficher les résultats au fur et à mesure ou de les enregistrer dans un fichier.
 
