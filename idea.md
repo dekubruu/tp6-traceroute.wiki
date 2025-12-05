@@ -554,3 +554,311 @@ Si tu veux, **étape suivante**, on peut :
 1. Transformer cette US en partie “Rapport” pour ton projet (texte prêt pour ton wiki / rapport).
 2. Dessiner un schéma de flux (du clic utilisateur → backend → DB → envoi mail).
 3. Commencer à **détailler les endpoints (swagger-like)** ou même commencer le code contrôleur étape par étape.
+
+Voici **7 nouvelles idées de fonctionnalités potentielles**, toutes compatibles avec ton projet actuel et suffisamment riches pour constituer une **US perso complète (backend + frontend + base de données)**.
+Je t’ai préparé des idées variées : orientées utilisateur, orientées analyse, orientées fiabilité, orientées IoT…
+
+À la fin, je te dirai lesquelles sont les **plus pertinentes pédagogiquement**.
+
+---
+
+# ⭐ 1) Système de **rappels intelligents** (si du courrier reste trop longtemps)
+
+### **Idée**
+
+> *En tant qu’utilisateur, je veux être alerté si un courrier ou un colis est resté dans la boîte plus longtemps qu’un seuil configurable (ex. 24h), afin d’éviter d’oublier du courrier important.*
+
+### **Frontend**
+
+* Nouvelle page : `/reminders`
+* Paramètres configurables :
+
+  * Durée avant rappel (12h, 24h, 48h…)
+  * Types de rappels (email, notification visuelle sur dashboard)
+* Indicateur sur le Dashboard : “⚠️ Courrier non récupéré depuis X heures”
+
+### **Backend**
+
+* Nouveau champ dans un modèle `ReminderConfig` (ou ajouté à `User`)
+* Cron job interne (node-cron) qui tourne toutes les heures:
+
+  * Vérifie les *derniers events* de type "mail" ou "package"
+  * Calcule le temps écoulé
+  * Déclenche un email si seuil dépassé
+
+### **BD**
+
+* `reminderEnabled`, `delayHours`, `lastReminderSent`
+
+### **Pourquoi c’est intéressant ?**
+
+* Utilise **analyse d’événements** + **programmation temporelle** + **envoi mail conditionnel**.
+
+---
+
+# ⭐ 2) Page **Statistiques avancées** (mode “analytics”)
+
+Ton dashboard actuel est basique.
+Cette feature ajouterait une vraie valeur.
+
+### **Idée**
+
+> *En tant qu’utilisateur, je veux voir des statistiques avancées de ma boîte (jours les plus actifs, temps moyen entre deux ouvertures, évolution de la batterie, qualité du signal réseau), afin de mieux comprendre son fonctionnement.*
+
+### **Frontend**
+
+Page complète `/analytics` avec :
+
+* Histogramme du nombre d’événements par jour
+* Graphique de la charge batterie vs temps
+* Courbe du RSSI sur 7 jours
+* Temps moyen entre deux dépôts
+
+### **Backend**
+
+Endpoints d'agrégation Mongo :
+
+* `/events/stats/daily`
+* `/heartbeat/stats/battery`
+* `/heartbeat/stats/rssi`
+
+### **BD**
+
+* Requêtes d’agrégation Mongo ($group, $avg, $max, $min)
+
+### **Pourquoi c’est intéressant ?**
+
+* Use-case data-science léger
+* Travaille les **pipelines d’agrégation MongoDB**
+
+---
+
+# ⭐ 3) Mode **Sécurité / Anti-intrusion** avec historique et alertes
+
+### **Idée**
+
+> *En tant qu’utilisateur, je veux recevoir une alerte si un comportement suspect est détecté (plusieurs ouvertures rapides, chute brutale du poids, batterie quasi vide), afin de protéger ma boîte.*
+
+### **Frontend**
+
+Page : `/security`
+
+* Affiche les alertes de sécurité
+* Bouton “Activer/Désactiver le mode sécurité”
+* Messages colorés (rouge/orange)
+
+### **Backend**
+
+Détection temps réel dans eventController :
+
+* Plusieurs ouvertures < 10 secondes → alerte
+* Poids < 20 g alors qu’un colis était présent → possible retrait forcé
+* Batterie < 5% → "risque d’arrêt imminent"
+
+Génération d’une entrée dans un nouveau modèle `SecurityAlert`.
+
+### **BD**
+
+Modèle :
+
+```js
+{
+  type: "intrusion" | "lowBattery" | "weirdActivity",
+  timestamp,
+  metadata: { ... }
+}
+```
+
+### **Pourquoi c’est intéressant ?**
+
+* Logique métier complexe
+* Analyse temps réel d’une série d’événements
+
+---
+
+# ⭐ 4) **Journal d’activité complet** (“audit log”)
+
+### **Idée**
+
+> *En tant qu’administrateur, je veux un journal complet des actions du système (envoi email, réception heartbeat, création event, accès admin), afin d’être capable de diagnostiquer les problèmes.*
+
+### **Frontend**
+
+Page `/admin/logs`
+
+* Liste filtrable (par type, date)
+* Recherche texte
+* Bouton “Exporter CSV”
+
+### **Backend**
+
+Middleware Express :
+
+* Log automatique de chaque route appelée
+* Log des erreurs
+* Log des envois email
+
+### **BD**
+
+Nouveau modèle `SystemLog` :
+
+```js
+{
+  action: "EMAIL_SENT" | "EVENT_RECEIVED" | "LOGIN_ATTEMPT",
+  details: { ... },
+  timestamp
+}
+```
+
+### **Pourquoi c’est intéressant ?**
+
+* Ajoute une couche professionnelle au projet
+* Parfait pour un étudiant cherchant une feature **full-stack et orientée production**
+
+---
+
+# ⭐ 5) Synchronisation **multi-appareils**
+
+(Plusieurs utilisateurs contrôlent la même boîte)
+
+### **Idée**
+
+> *En tant que famille ou colocation, nous voulons pouvoir partager l’accès à la même boîte, chacun avec son propre compte et ses préférences.*
+
+### **Frontend**
+
+* Page “Gérer les utilisateurs autorisés”
+* Ajout d’un membre par email
+
+### **Backend**
+
+* Un `deviceID` peut être associé à plusieurs users
+* Ajout d’un modèle `DeviceAccess`
+* Filtre les accès selon permissions
+
+### **BD**
+
+```js
+{
+  userEmail,
+  deviceID,
+  role: "owner" | "member"
+}
+```
+
+### **Pourquoi c’est intéressant ?**
+
+* Introduit une forme de **permissions**
+* Étend le concept actuel mono-utilisateur
+
+---
+
+# ⭐ 6) Mode **“message vocal” ou “message audio”**
+
+(Enregistrer un message et l'envoyer à la boîte)
+
+### **Idée**
+
+> *En tant qu’utilisateur, je veux enregistrer un message audio court et l’envoyer à ma boîte, pour qu’il soit joué à l’aide d’un module buzzer ou haut-parleur.*
+
+*(Même si ton ESP32 actuel n’a pas de haut-parleur, c’est une US parfaite à décrire et à simuler.)*
+
+### **Frontend**
+
+Page `/audio-message`
+
+* Enregistrement via micro navigateur
+* Aperçu + bouton “Envoyer à la boîte”
+
+### **Backend**
+
+* Endpoint upload (multipart)
+* Enregistrement du fichier dans `/uploads`
+* Stockage metadonnées en Mongo
+* Endpoint `GET /api/audio/latest`
+
+### **BD**
+
+Modèle :
+
+```js
+{
+  filePath,
+  duration,
+  deviceID,
+  timestamp
+}
+```
+
+### **Pourquoi c’est intéressant ?**
+
+* Manipulation de fichiers (upload)
+* Travaille sur un cas IoT avancé
+
+---
+
+# ⭐ 7) Mode **“Simulation / Rejeu d’événements”** (pour tests)
+
+### **Idée**
+
+> *En tant qu’étudiant ou développeur, je veux simuler des événements de la boîte (mail, colis, battery, rssi), pour tester l’interface sans avoir accès à l’ESP32.*
+
+### **Frontend**
+
+Page `/simulator`
+
+* Sélecteur de type d’événement
+* Formulaire pour valeurs (poids, RSSI, batterie…)
+* Bouton “Simuler”
+
+### **Backend**
+
+Endpoint :
+
+```
+POST /api/simulate/event
+```
+
+qui :
+
+* crée un faux Event
+* crée une Notification
+* déclenche le pipeline complet de notifications en emails
+* met à jour la timeline
+
+### **BD**
+
+Aucun modèle supplémentaire (optionnel : log des simulations).
+
+### **Pourquoi c’est intéressant ?**
+
+* Parfait pour un projet académique
+* Fonction très utile pour l’équipe
+* Bonne démonstration de compréhension du backend existant
+
+---
+
+# 🎯 Quels sont les meilleurs candidats pédagogiquement ?
+
+| Idée                  | Complexité | Pertinence projet | Richesse back/front/BD | Note globale                               |
+| --------------------- | ---------- | ----------------- | ---------------------- | ------------------------------------------ |
+| Rappels intelligents  | ★★★★☆      | ⭐⭐⭐⭐⭐             | ★★★★☆                  | **Excellent choix**                        |
+| Statistiques avancées | ★★★☆☆      | ⭐⭐⭐⭐              | ★★★★★                  | Très bon                                   |
+| Sécurité / intrusion  | ★★★★☆      | ⭐⭐⭐⭐⭐             | ★★★★☆                  | **Très bon**                               |
+| Audit log             | ★★☆☆☆      | ⭐⭐⭐⭐⭐             | ★★★☆☆                  | Solide mais plus “admin”                   |
+| Multi-appareils       | ★★★☆☆      | ⭐⭐⭐               | ★★★★☆                  | Moyen                                      |
+| Message audio         | ★★★☆☆      | ⭐⭐                | ★★★★☆                  | Original mais moins lié au hardware actuel |
+| Simulation            | ★★★★☆      | ⭐⭐⭐⭐⭐             | ★★★☆☆                  | **Idéal pour un projet scolaire**          |
+
+---
+
+# 🏆 Les **3 meilleures idées** selon ton contexte :
+
+1. **Rappels intelligents automatiques (courrier non récupéré)**
+2. **Statistiques avancées & analytics**
+3. **Détection de comportements suspects (anti-intrusion)**
+
+Si tu veux, je peux maintenant :
+➡️ Détailler complètement l’une de ces idées en format **US perso + critères + specs techniques**
+ou
+➡️ T’aider à choisir celle la plus adaptée à ton niveau / ton groupe / ton évaluation.
